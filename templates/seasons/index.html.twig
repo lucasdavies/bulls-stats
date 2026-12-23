@@ -1,0 +1,11 @@
+{% extends 'layout.html.twig' %}
+
+{% block content %}
+    <ul>
+        {% for season in seasons %}
+            <li>
+                <a href="{{ path('seasons.show', { slug: season.slug }) }}">{{ season.name }}</a>
+            </li>
+        {% endfor %}
+    </ul>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'layout.html.twig' %}
+
+{% block content %}
+    <table border="1" cellspacing="0">
+        <thead>
+        <tr>
+            <th>Name</th>
+            <th>Signed</th>
+            <th>First match</th>
+            <th>Last match</th>
+            <th>Total apps.</th>
+            <th>Total goals</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for player in players %}
+            <tr>
+                <td>
+                    <a href="{{ path('players.show', { id: player.id }) }}">
+                        {{ player.surname|upper }}, {{ player.forename }}
+                    </a>
+                </td>
+                {% for date in [player['signed_date'] ?? null, player['first_match_date'] ?? null, player['last_match_date'] ?? null] %}
+                    <td data-sort-value="{{ date|date('Y-m-d') }}">{{ date ? date|date('j F Y') : '' }}</td>
+                {% endfor %}
+                <td>{{ player.total_appearances }}</td>
+                <td>{{ player.total_goals }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

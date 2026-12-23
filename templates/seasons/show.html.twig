@@ -1,0 +1,165 @@
+{% extends 'layout.html.twig' %}
+
+{% block content %}
+    <div>
+        <h2>Overview</h2>
+
+        <twig:Table>
+            <twig:Table:Header>
+                <twig:Table:Row>
+                    <twig:Table:Head>Competition</twig:Table:Head>
+                    <twig:Table:Head>Pld.</twig:Table:Head>
+                    <twig:Table:Head>W</twig:Table:Head>
+                    <twig:Table:Head>D</twig:Table:Head>
+                    <twig:Table:Head>L</twig:Table:Head>
+                    <twig:Table:Head>GF</twig:Table:Head>
+                    <twig:Table:Head>GA</twig:Table:Head>
+                    <twig:Table:Head>GD</twig:Table:Head>
+                </twig:Table:Row>
+            </twig:Table:Header>
+            <twig:Table:Body>
+                {% for competition in competitions %}
+                    {% set record = overview[competition.id] %}
+                    <twig:Table:Row>
+                        <twig:Table:Cell>{{ competition.name }}</twig:Table:Cell>
+                        <twig:Table:Cell>{{ record.played }}</twig:Table:Cell>
+                        <twig:Table:Cell>{{ record.won }}</twig:Table:Cell>
+                        <twig:Table:Cell>{{ record.drawn }}</twig:Table:Cell>
+                        <twig:Table:Cell>{{ record.lost }}</twig:Table:Cell>
+                        <twig:Table:Cell>{{ record.goals_for }}</twig:Table:Cell>
+                        <twig:Table:Cell>{{ record.goals_against }}</twig:Table:Cell>
+                        <twig:Table:Cell>{{ record.goals_for - record.goals_against }}</twig:Table:Cell>
+                    </twig:Table:Row>
+                {% endfor %}
+            </twig:Table:Body>
+            <twig:Table:Footer>
+                <twig:Table:Row>
+                    <twig:Table:Cell scope="row">Total</twig:Table:Cell>
+                    <twig:Table:Cell>{{ overview.sum('played') }}</twig:Table:Cell>
+                    <twig:Table:Cell>{{ overview.sum('won') }}</twig:Table:Cell>
+                    <twig:Table:Cell>{{ overview.sum('drawn') }}</twig:Table:Cell>
+                    <twig:Table:Cell>{{ overview.sum('lost') }}</twig:Table:Cell>
+                    <twig:Table:Cell>{{ overview.sum('goals_for') }}</twig:Table:Cell>
+                    <twig:Table:Cell>{{ overview.sum('goals_against') }}</twig:Table:Cell>
+                    <twig:Table:Cell>{{ overview.sum('goals_for') - overview.sum('goals_against') }}</twig:Table:Cell>
+                </twig:Table:Row>
+            </twig:Table:Footer>
+        </twig:Table>
+    </div>
+
+    {% if season.fixtures is not empty %}
+        <h2>Matches</h2>
+
+        <twig:Table>
+            <twig:Table:Header>
+                <twig:Table:Row>
+                    <twig:Table:Head>Date</twig:Table:Head>
+                    <twig:Table:Head>Opponent</twig:Table:Head>
+                    <twig:Table:Head>Venue</twig:Table:Head>
+                    <twig:Table:Head>Score</twig:Table:Head>
+                    <twig:Table:Head>Result</twig:Table:Head>
+                    <twig:Table:Head>Competition</twig:Table:Head>
+                    <twig:Table:Head>Att.</twig:Table:Head>
+                    <twig:Table:Head></twig:Table:Head>
+                </twig:Table:Row>
+            </twig:Table:Header>
+            <twig:Table:Body>
+                {% for fixture in season.fixtures %}
+                    <twig:Table:Row>
+                        <twig:Table:Cell>{{ fixture['friendly_kick_off'] ?? '' }}</twig:Table:Cell>
+                        <twig:Table:Cell>{{ fixture['opponent_name'] ?? '' }}</twig:Table:Cell>
+                        <twig:Table:Cell>{{ fixture.venue }}</twig:Table:Cell>
+                        <twig:Table:Cell>{{ fixture['score'] ?? '' }}</twig:Table:Cell>
+                        <twig:Table:Cell>{{ fixture['result'] ?? '' }}</twig:Table:Cell>
+                        <twig:Table:Cell>{{ fixture.competition.name }}</twig:Table:Cell>
+                        <twig:Table:Cell>{{ fixture['attendance'] is defined ? fixture['attendance']|number_format(0, '.', ',') : '' }}</twig:Table:Cell>
+                        <twig:Table:Cell><a href="{{ path('fixtures.show', { id: fixture.id }) }}">View</a>
+                        </twig:Table:Cell>
+                    </twig:Table:Row>
+                {% endfor %}
+            </twig:Table:Body>
+        </twig:Table>
+    {% endif %}
+
+    <h2>Transfers</h2>
+
+    <twig:Table>
+        <twig:Table:Header>
+            <twig:Table:Row>
+                <twig:Table:Head>Date</twig:Table:Head>
+                <twig:Table:Head>Player</twig:Table:Head>
+                <twig:Table:Head>Reference</twig:Table:Head>
+            </twig:Table:Row>
+        </twig:Table:Header>
+        <twig:Table:Body>
+            {% for signingDate, transfers in transfersByDate %}
+                {% for transfer in transfers %}
+                    {% set isFirstTransfer = loop.first %}
+                    {% set dateRowspan = loop.length > 1 ? loop.length : null %}
+                    <twig:Table:Row>
+                        {% if isFirstTransfer %}
+                            <twig:Table:Cell :rowspan="dateRowspan">
+                                {{ signingDate ? signingDate|date('j F Y') : '' }}
+                            </twig:Table:Cell>
+                        {% endif %}
+                        <twig:Table:Cell>
+                            {% if transfer.player %}
+                                <a href="{{ path('players.show', { id: transfer.player.id }) }}">{{ transfer.player.name }}</a>
+                            {% endif %}
+                        </twig:Table:Cell>
+                        <twig:Table:Cell>
+                            {% set reference = transfer.reference|trim %}
+                            {% if reference matches '~^https?://~i' %}
+                                <a href="{{ reference }}">View</a>
+                            {% else %}
+                                {{ reference }}
+                            {% endif %}
+                        </twig:Table:Cell>
+                    </twig:Table:Row>
+                {% endfor %}
+            {% endfor %}
+        </twig:Table:Body>
+    </twig:Table>
+
+    <h2>Players</h2>
+
+    <twig:Table>
+        <twig:Table:Header>
+            <twig:Table:Row>
+                <twig:Table:Head rowspan="2">Player</twig:Table:Head>
+                {% for competition in competitions %}
+                    <twig:Table:Head colspan="2">{{ competition.name }}</twig:Table:Head>
+                {% endfor %}
+                <twig:Table:Head colspan="2">Total</twig:Table:Head>
+            </twig:Table:Row>
+            <twig:Table:Row>
+                {% for competition in competitions %}
+                    <twig:Table:Head>Apps</twig:Table:Head>
+                    <twig:Table:Head>Goals</twig:Table:Head>
+                {% endfor %}
+                <twig:Table:Head>Apps</twig:Table:Head>
+                <twig:Table:Head>Goals</twig:Table:Head>
+            </twig:Table:Row>
+        </twig:Table:Header>
+        <twig:Table:Body>
+            {% for row in players %}
+                <twig:Table:Row>
+                    <twig:Table:Cell>
+                        <a href="{{ path('players_seasons.show', { id: row.player.id, season: season.slug }) }}">{{ row.player.name }}</a>
+                    </twig:Table:Cell>
+                    {% for competition in competitions %}
+                        {% set stats = row.competitions[competition.id] ?? null %}
+                        <twig:Table:Cell data-sort-value="{{ stats.starts ?? 0 + stats.subs ?? 0 }}">
+                            {{ stats.starts ?? 0 }}{% if stats.subs ?? 0 %}+{{ stats.subs }}{% endif %}
+                        </twig:Table:Cell>
+                        <twig:Table:Cell>{{ stats.goals ?? 0 }}</twig:Table:Cell>
+                    {% endfor %}
+                    <twig:Table:Head data-sort-value="{{ row.total.starts + row.total.subs }}">
+                        {{ row.total.starts }}{% if row.total.subs %}+{{ row.total.subs }}{% endif %}
+                    </twig:Table:Head>
+                    <twig:Table:Head>{{ row.total.goals }}</twig:Table:Head>
+                </twig:Table:Row>
+            {% endfor %}
+        </twig:Table:Body>
+    </twig:Table>
+{% endblock %}

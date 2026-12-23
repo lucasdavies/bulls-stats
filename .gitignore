@@ -1,0 +1,6 @@
+.DS_Store
+.env
+/.idea
+/var
+/vendor
+/public/assets/

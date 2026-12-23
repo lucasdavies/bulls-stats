@@ -1,0 +1,64 @@
+{% extends 'layout.html.twig' %}
+
+{% block content %}
+    <h2>{{ season.name }}</h2>
+
+    <h3>Overview</h3>
+
+    <table border="1" cellspacing="0">
+        <thead>
+        <tr>
+            <th scope="col">Competition</th>
+            <th scope="col">Appearances (+sub)</th>
+            <th scope="col">Goals</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for row in overview %}
+            <tr>
+                <th scope="row">{{ row.competition }}</th>
+                <td data-sort="{{ row.starts + row.subs }}">{{ row.starts }}{% if row.subs %}+{{ row.subs }}{% endif %}</td>
+                <td>{{ row.goals }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="3">No appearances this season.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <h3>Matches</h3>
+
+    <table border="1" cellspacing="0">
+        <thead>
+        <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Opponent</th>
+            <th scope="col">Venue</th>
+            <th scope="col">Result</th>
+            <th scope="col">Score</th>
+            <th scope="col">Competition</th>
+            <th scope="col">Appearance</th>
+            <th scope="col">Goals</th>
+            <th scope="col">Match</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for appearance in matches %}
+            {% set fixture = appearance.fixture %}
+            <tr>
+                <td>{{ fixture['friendly_kick_off'] ?? '' }}</td>
+                <td>{{ fixture['opponent_name'] ?? '' }}</td>
+                <td>{{ fixture.venue }}</td>
+                <td>{{ fixture['result'] ?? '' }}</td>
+                <td>{{ fixture['score'] ?? '' }}</td>
+                <td>{{ fixture.competition.name }}</td>
+                <td>{{ appearance.status }}</td>
+                <td>{{ appearance['goals'] ?? 0 }}</td>
+                <td><a href="{{ path('fixtures.show', { id: fixture.id }) }}">View</a></td>
+            </tr>
+        {% else %}
+            <tr><td colspan="8">No matches this season.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

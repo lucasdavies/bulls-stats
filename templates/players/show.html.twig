@@ -1,0 +1,40 @@
+{% extends 'layout.html.twig' %}
+
+{% block content %}
+    <table border="1" cellspacing="0">
+        <tbody>
+        <tr>
+            <th scope="row">Date of birth</th>
+            <td>{{ player['date_of_birth'] ?? '' }}</td>
+        </tr>
+        <tr>
+            <th scope="row">Position</th>
+            <td>{{ player['position'] ?? '' }}</td>
+        </tr>
+        <tr>
+            <th scope="row">Nationality</th>
+            <td>{{ player['nationality'] ?? '' }}</td>
+        </tr>
+        <tr>
+            <th scope="row">Signed</th>
+            <td>{{ signedDate ? signedDate|date('j F Y') : '' }}</td>
+        </tr>
+        {% for label, fixture in {'First appearance': firstAppearance, 'Last appearance': lastAppearance} %}
+            <tr>
+                <th scope="row">{{ label }}</th>
+                <td>
+                    {% if fixture %}
+                        <a href="{{ path('fixtures.show', { id: fixture.id }) }}">
+                            {{ fixture.kick_off|date('j F Y') }} v. {{ fixture['opponent_name'] ?? 'Unknown opponent' }}{% if fixture['venue'] ?? null %} ({{ fixture.venue }}){% endif %}{% if fixture['competition'] ?? null %}, {{ fixture.competition.name }}{% endif %}
+                        </a>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <p>stuff</p>
+
+    links
+{% endblock %}

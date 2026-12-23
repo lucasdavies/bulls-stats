@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title is defined ? title ~ ' | ' ~ app_name : app_name }}</title>
+    <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+</head>
+<body>
+<header>
+    {{ app_name }}
+</header>
+
+<nav>
+    <ul>
+        <li>
+            <a href="{{ path('seasons.index') }}">Seasons</a>
+        </li>
+        <li>
+            <a href="{{ path('players.index') }}">Players</a>
+        </li>
+    </ul>
+</nav>
+
+<main>
+    <h1>{{ title }}</h1>
+
+    {% block content %}{% endblock %}
+</main>
+
+<footer>
+    {{ 'now'|date('Y') }} {{ app_name }}
+</footer>
+</body>
+</html>

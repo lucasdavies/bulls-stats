@@ -1,0 +1,5 @@
+web_controllers:
+  resource:
+    path: ../src/Http/Controllers
+    namespace: App\Http\Controllers
+  type: attribute

@@ -1,0 +1,58 @@
+{% extends 'layout.html.twig' %}
+
+{% block content %}
+    <table border="1" cellspacing="0">
+        <thead>
+        <tr>
+            <th>Kick off</th>
+            <th>Competition</th>
+            <th>Attendance</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td>{{ fixture['friendly_kick_off'] ?? '' }}</td>
+            <td>{{ fixture.competition.name }}</td>
+            <td>{{ fixture['attendance'] is defined ? fixture['attendance']|number_format(0, '.', ',') : '' }}</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <table border="1" cellspacing="0">
+        <thead>
+        <tr>
+            <th>Player</th>
+            <th>Goals</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for status, heading in {'Started': 'Starting XI', 'Subbed on': 'Subbed on', 'Unused sub': 'Unused subs'} %}
+            <tr>
+                <th colspan="2">{{ heading }}</th>
+            </tr>
+            {% for appearance in lineup[status] ?? [] %}
+                <tr>
+                    <td>{{ appearance.player.name }}</td>
+                    <td>{{ appearance['goals'] ?? 0 }}</td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="2">No players recorded.</td>
+                </tr>
+            {% endfor %}
+        {% endfor %}
+        </tbody>
+    </table>
+
+    {% if fixture.reports is not empty %}
+        <h2>Match reports</h2>
+        <ul>
+            {% if fixture['bulls_news_report'] is defined %}
+                <li><a href="{{ fixture['bulls_news_report'] }}">Bulls News</a></li>
+            {% endif %}
+            {% for report in fixture.reports %}
+                <li><a href="{{ report.url }}">{{ report.name }}</a></li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}
